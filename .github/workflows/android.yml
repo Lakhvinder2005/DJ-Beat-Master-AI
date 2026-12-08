@@ -1,34 +1,11 @@
-name: Build DJ Beat Master AI APK
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-      - name: Create Android project
-        run: flutter create . --platforms=android
       - name: Set Android SDK 36
         run: |
           if [ -f android/app/build.gradle.kts ]; then
-            sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
+            sed -i -E 's/compileSdk\s*=\s*(flutter\.compileSdkVersion|[0-9]+)/compileSdk = 36/g' android/app/build.gradle.kts
+            sed -i -E 's/targetSdk\s*=\s*(flutter\.targetSdkVersion|[0-9]+)/targetSdk = 36/g' android/app/build.gradle.kts
           elif [ -f android/app/build.gradle ]; then
-            sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/' android/app/build.gradle
+            sed -i -E 's/(compileSdkVersion|compileSdk)(=|\s+)(flutter\.compileSdkVersion|[0-9]+)/compileSdk 36/g' android/app/build.gradle
+            sed -i -E 's/(targetSdkVersion|targetSdk)(=|\s+)(flutter\.targetSdkVersion|[0-9]+)/targetSdk 36/g' android/app/build.gradle
           fi
-      - name: Install dependencies
-        run: flutter pub get
-      - name: Build APK
-        run: flutter build apk --release
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: DJ-Beat-Master-AI-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          grep -E "compileSdk|targetSdk" android/app/build.gradle* || true
+          
