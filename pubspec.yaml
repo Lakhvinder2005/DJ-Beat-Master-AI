@@ -12,7 +12,7 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   just_audio: ^0.9.42
-  file_picker: ^10.3.11
+  file_picker: ^13.6.1
 
 dev_dependencies:
   flutter_test:
