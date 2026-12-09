@@ -41,24 +41,27 @@ class _StudioHomeState extends State<StudioHome> {
   int _tab = 0;
 
   Future<void> _pickSong() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.audio,
-      allowMultiple: false,
-      withData: false,
-    );
-    if (result == null || result.files.single.path == null) return;
-    final file = result.files.single;
-    try {
-      await _player.setFilePath(file.path!);
-      setState(() {
-        _songPath = file.path;
-        _songName = file.name;
-        _status = 'Song loaded — ready for analysis';
-      });
-    } catch (_) {
-      setState(() => _status = 'Could not open this audio file. Try MP3 or WAV.');
-    }
+  final file = await FilePicker.pickFile(
+    type: FileType.audio,
+  );
+
+  if (file == null || file.path == null) return;
+
+  try {
+    await _player.setFilePath(file.path!);
+
+    setState(() {
+      _songPath = file.path;
+      _songName = file.name;
+      _status = 'Song loaded — ready for analysis';
+    });
+  } catch (_) {
+    setState(() {
+      _status = 'Could not open this audio file. Try MP3 or WAV.';
+    });
   }
+}
+  
 
   void _featureMessage(String feature) {
     setState(() => _status =
