@@ -20,27 +20,44 @@ jobs:
 
       - name: Create Android project
         run: flutter create . --platforms=android
-
+    
       - name: Set Android SDK 36
         run: |
-          if [ -f android/app/build.gradle.kts ]; then
-            sed -i -E 's/compileSdk\s*=\s*(flutter\.compileSdkVersion|[0-9]+)/compileSdk = 36/g' android/app/build.gradle.kts
-            sed -i -E 's/targetSdk\s*=\s*(flutter\.targetSdkVersion|[0-9]+)/targetSdk = 36/g' android/app/build.gradle.kts
-          elif [ -f android/app/build.gradle ]; then
-            sed -i -E 's/(compileSdkVersion|compileSdk)(=|\s+)(flutter\.compileSdkVersion|[0-9]+)/compileSdk 36/g' android/app/build.gradle
-            sed -i -E 's/(targetSdkVersion|targetSdk)(=|\s+)(flutter\.targetSdkVersion|[0-9]+)/targetSdk 36/g' android/app/build.gradle
-          fi
-          grep -E "compileSdk|targetSdk" android/app/build.gradle* || true
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
 
-      - name: Install dependencies
-        run: flutter pub get
+          files = [
+              Path("android/app/build.gradle.kts"),
+              Path("android/app/build.gradle")
+          ]
 
-      - name: Build APK
-        run: flutter build apk --release
+          found = False
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: DJ-Beat-Master-AI-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          for p in files:
+              if not p.exists():
+                  continue
+
+              found = True
+              s = p.read_text()
+
+              pattern = r'(?m)^(\s*)compileSdk(?:Version)?\s*(?:=\s*)?(?:flutter\.compileSdkVersion|\d+)'
+              s, count = re.subn(
+                  pattern,
+                  lambda m: m.group(1) + (
+                      "compileSdk = 36" if p.suffix == ".kts"
+                      else "compileSdk 36"
+                  ),
+                  s
+              )
+
+              if count == 0:
+                  raise SystemExit("ERROR: compileSdk line not found in " + str(p))
+
+              p.write_text(s)
+              print("Updated:", p, "to SDK 36")
+
+          if not found:
+              raise SystemExit("ERROR: Android Gradle file not found")
+          PY
           
