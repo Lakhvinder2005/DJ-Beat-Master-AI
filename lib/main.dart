@@ -40,9 +40,6 @@ String? _songName;
 String _status = 'Import a song to begin your remix';
   String? _referenceSongPath;
 String? _referenceSongName;
-  String? _songPath;
-  String? _songName;
-  String _status = 'Import a song to begin your remix';
   int _tab = 0;
 
   Future<void> _pickSong() async {
