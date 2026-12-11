@@ -64,6 +64,22 @@ String? _referenceSongName;
   }
 }
   
+Future<void> _pickReferenceSong() async {
+  final result = await FilePicker.platform.pickFiles(
+    type: FileType.audio,
+  );
+
+  if (result == null || result.files.single.path == null) {
+    return;
+  }
+
+  setState(() {
+    _referenceSongPath = result.files.single.path;
+    _referenceSongName = result.files.single.name;
+    _status = 'Reference remix loaded';
+  });
+}
+  
 
   void _featureMessage(String feature) {
     setState(() => _status =
@@ -247,8 +263,10 @@ String? _referenceSongName;
           const Text(
               'Choose a reference remix and a second song. The planned AI engine will analyse the groove and help create a fresh arrangement.'),
           const SizedBox(height: 16),
-          _largeAction(
-              '1. Import reference remix', Icons.library_music, _pickSong),
+        _largeAction(
+    '1. Import reference remix',
+    Icons.library_music,
+    _pickReferenceSong),
           _largeAction('2. Import your target song', Icons.queue_music,
               _pickSong),
           _largeAction('3. Analyse beat and arrangement',
