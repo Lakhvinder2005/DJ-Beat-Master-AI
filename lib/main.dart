@@ -42,22 +42,22 @@ String _status = 'Import a song to begin your remix';
 String? _referenceSongName;
   int _tab = 0;
 
-  Future<void> _pickSong() async {
+  
+Future<void> _pickReferenceSong() async {
   final file = await FilePicker.pickFile(
     type: FileType.audio,
   );
 
   if (file == null || file.path == null) return;
 
-  try {
-    await _player.setFilePath(file.path!);
-
-    setState(() {
-      _songPath = file.path;
-      _songName = file.name;
-      _status = 'Song loaded — ready for analysis';
-    });
-  } catch (_) {
+  setState(() {
+    _referenceSongPath = file.path;
+    _referenceSongName = file.name;
+    _status = 'Reference remix loaded';
+  });
+}
+  
+   catch (_) {
     setState(() {
       _status = 'Could not open this audio file. Try MP3 or WAV.';
     });
